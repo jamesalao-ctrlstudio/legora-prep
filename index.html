@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Legora Interview Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+<style>
+  /* ===== Design tokens ===== */
+  :root {
+    --navy: #0F1F3D;
+    --teal: #1D9E75;
+    --teal-soft: rgba(29, 158, 117, 0.12);
+    --bg: #F7F8FA;
+    --white: #FFFFFF;
+    --text: #1A1A2E;
+    --muted: #6B7280;
+    --border: #E6E8EC;
+    --shadow: 0 1px 3px rgba(15, 31, 61, 0.06), 0 4px 12px rgba(15, 31, 61, 0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .serif { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; }
+
+  /* ===== Layout ===== */
+  .app { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 220px;
+    flex: 0 0 220px;
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 28px 0;
+  }
+
+  .brand { padding: 0 24px 28px; }
+  .brand .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    letter-spacing: 0.5px;
+  }
+  .brand .logo .dot { color: var(--teal); }
+  .brand .sub {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 4px;
+    letter-spacing: 0.3px;
+  }
+
+  .nav { display: flex; flex-direction: column; gap: 2px; padding: 0 12px; }
+  .nav button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.72);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .nav button:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .nav button.active { background: var(--teal); color: #fff; }
+  .nav button .ico { width: 18px; height: 18px; flex: 0 0 18px; opacity: 0.95; }
+
+  .sidebar .foot {
+    margin-top: auto;
+    padding: 16px 24px 0;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.5;
+  }
+  .sidebar .foot .countdown { color: var(--teal); font-weight: 500; }
+
+  /* ===== Content ===== */
+  .content {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-y: auto;
+    height: 100vh;
+  }
+  .panel { display: none; padding: 40px 48px 80px; max-width: 920px; }
+  .panel.active { display: block; animation: fade 0.28s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .page-head { margin-bottom: 28px; }
+  .page-head h1 { font-size: 34px; color: var(--navy); }
+  .page-head p { color: var(--muted); margin-top: 6px; font-size: 15px; }
+
+  /* ===== Progress bar (checklist) ===== */
+  .progress-wrap {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 26px;
+    box-shadow: var(--shadow);
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .progress-top .label { font-weight: 500; font-size: 15px; }
+  .progress-top .pct { color: var(--teal); font-weight: 500; font-size: 15px; }
+  .progress-track {
+    height: 10px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), #25b88a);
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ===== Day sections ===== */
+  .day {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .day-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+  }
+  .day-head:hover { background: #fcfcfd; }
+  .day-head .chev {
+    width: 18px; height: 18px; flex: 0 0 18px;
+    color: var(--muted);
+    transition: transform 0.22s ease;
+  }
+  .day.open .day-head .chev { transform: rotate(90deg); }
+  .day-head .title { flex: 1 1 auto; }
+  .day-head .title .name { font-weight: 500; font-size: 17px; color: var(--navy); }
+  .day-head .title .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .day-head .counter {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--teal);
+    background: var(--teal-soft);
+    padding: 4px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .day-body {
+    display: none;
+    padding: 4px 22px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .day.open .day-body { display: block; }
+
+  /* ===== Task ===== */
+  .task {
+    display: flex;
+    gap: 14px;
+    padding: 18px 2px;
+    border-bottom: 1px solid var(--border);
+  }
+  .task:last-child { border-bottom: none; }
+
+  .checkbox {
+    flex: 0 0 22px;
+    width: 22px; height: 22px;
+    border: 2px solid #cbd2da;
+    border-radius: 7px;
+    margin-top: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    background: #fff;
+  }
+  .checkbox svg { width: 13px; height: 13px; opacity: 0; transform: scale(0.6); transition: opacity 0.15s ease, transform 0.15s ease; color: #fff; }
+  .checkbox.checked { background: var(--teal); border-color: var(--teal); }
+  .checkbox.checked svg { opacity: 1; transform: scale(1); }
+
+  .task-main { flex: 1 1 auto; min-width: 0; }
+  .task-title {
+    font-weight: 500;
+    font-size: 15.5px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .task.done .task-title { text-decoration: line-through; color: var(--muted); }
+  .task-detail { font-size: 13.5px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag {
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #eef1f5;
+    color: #4a5568;
+    letter-spacing: 0.2px;
+  }
+  .tag[data-t="Product"] { background: #e7f1ff; color: #1a5fb4; }
+  .tag[data-t="Market"]  { background: #fdf0e3; color: #a8631a; }
+  .tag[data-t="Sales"]   { background: var(--teal-soft); color: #14794f; }
+  .tag[data-t="Practice"]{ background: #f3e8ff; color: #7c3aed; }
+  .tag[data-t="Roleplay"]{ background: #ffe9ec; color: #c4314b; }
+
+  .note {
+    margin-top: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #2d3340;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .note:focus { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); background: #fff; }
+  .note-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 14px 0 6px;
+  }
+
+  /* ===== Talking points ===== */
+  .phase { margin-bottom: 34px; }
+  .phase-head { margin-bottom: 14px; }
+  .phase-head .ph-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--navy);
+  }
+  .phase-head .ph-goal {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .tp-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    position: relative;
+    transition: box-shadow 0.18s ease, transform 0.18s ease;
+  }
+  .tp-card:hover { box-shadow: 0 2px 6px rgba(15,31,61,0.08), 0 8px 24px rgba(15,31,61,0.06); }
+  .tp-title {
+    font-weight: 500;
+    font-size: 15.5px;
+    color: var(--navy);
+    outline: none;
+    border-radius: 6px;
+    padding: 2px 4px;
+    margin: -2px -4px 8px;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .tp-title:focus { background: #fff; box-shadow: 0 0 0 3px var(--teal-soft); }
+  .tp-body {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #2d3340;
+    outline: none;
+    border-radius: 8px;
+    padding: 4px;
+    margin: -4px -4px 4px;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .tp-body:focus { background: #fff; box-shadow: 0 0 0 3px var(--teal-soft); }
+  .tp-reset {
+    display: block;
+    text-align: right;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    margin-top: 8px;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .tp-reset:hover { color: var(--teal); text-decoration: underline; }
+
+  /* ===== Glossary ===== */
+  .glossary-controls { margin-bottom: 24px; }
+  .search-box {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--white);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .search-box:focus { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
+  .search-box::placeholder { color: #9aa1ad; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .filter-btn {
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .filter-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .filter-btn.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  .gloss-cat { margin-top: 28px; }
+  .gloss-cat-title {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding-left: 2px;
+  }
+
+  .gloss-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .gloss-card .gc-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .gloss-card .term { font-weight: 500; font-size: 16px; color: var(--navy); }
+  .gloss-card .badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: #14794f;
+    letter-spacing: 0.3px;
+  }
+  .gloss-card .def { font-size: 14px; line-height: 1.6; color: #2d3340; }
+  .gloss-card .say {
+    margin-top: 10px;
+    font-style: italic;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #14794f;
+    border-left: 3px solid var(--teal);
+    padding: 4px 0 4px 12px;
+    background: var(--teal-soft);
+    border-radius: 0 8px 8px 0;
+  }
+  .gloss-card .gc-note-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 14px 0 6px;
+  }
+  .gloss-card textarea {
+    width: 100%;
+    min-height: 56px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #2d3340;
+    background: var(--bg);
+    resize: none;
+    overflow: hidden;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .gloss-card textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); background: #fff; }
+  .gloss-card textarea::placeholder { color: #9aa1ad; }
+
+  /* Collapsible "Your notes" block on glossary cards */
+  .gc-notes { margin-top: 14px; }
+  .gc-notes-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px 0;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.15s ease;
+  }
+  .gc-notes-toggle:hover { color: var(--text); }
+  .gc-chev { width: 13px; height: 13px; transition: transform 0.22s ease; }
+  .gc-notes.open .gc-chev { transform: rotate(90deg); }
+  .gc-notes-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--teal);
+    display: none;
+  }
+  .gc-notes.has-notes:not(.open) .gc-notes-dot { display: inline-block; }
+  .gc-notes-body { display: none; margin-top: 8px; }
+  .gc-notes.open .gc-notes-body { display: block; }
+
+  .no-results { color: var(--muted); font-size: 15px; padding: 30px 4px; }
+
+  /* ===== Add buttons + custom items ===== */
+  .add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px dashed #cbd2da;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 11px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .add-btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .add-btn .plus { font-size: 18px; line-height: 1; margin-top: -1px; }
+  .tp-add-wrap { margin: 4px 0 6px; }
+
+  .tp-delete { color: #b9243c; }
+  .tp-delete:hover { color: #c4314b; text-decoration: underline; }
+
+  /* editable fields on custom glossary cards */
+  .gloss-card .term[contenteditable],
+  .gloss-card .def[contenteditable],
+  .gloss-card .say[contenteditable],
+  .gloss-card .badge[contenteditable] {
+    outline: none;
+    border-radius: 6px;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .gloss-card .term[contenteditable] { padding: 1px 5px; margin: -1px -5px; }
+  .gloss-card .def[contenteditable]  { padding: 3px 5px; margin: 4px -5px 0; }
+  .gloss-card .say[contenteditable]  { margin-top: 10px; }
+  .gloss-card .term[contenteditable]:focus,
+  .gloss-card .def[contenteditable]:focus,
+  .gloss-card .say[contenteditable]:focus,
+  .gloss-card .badge[contenteditable]:focus { background: #fff; box-shadow: 0 0 0 3px var(--teal-soft); }
+  .gloss-card .badge[contenteditable] { cursor: text; }
+  .gloss-card .say[contenteditable]:empty:before,
+  .gloss-card .def[contenteditable]:empty:before,
+  .gloss-card .term[contenteditable]:empty:before {
+    content: attr(data-ph);
+    color: #9aa1ad;
+    font-style: italic;
+  }
+  .gloss-card .gc-delete { display: block; text-align: right; margin-top: 10px; }
+
+  /* ===== Brief tab ===== */
+  .brief-section { margin-bottom: 30px; }
+  .brief-section h2, .brief-callout h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 23px;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+  .brief-section p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #2d3340;
+    margin-top: 12px;
+  }
+  .brief-section p:first-of-type { margin-top: 0; }
+  .brief-callout {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--teal);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 30px;
+    box-shadow: var(--shadow);
+  }
+  .brief-callout p { font-size: 15px; line-height: 1.7; color: #2d3340; }
+  .brief-facts {
+    list-style: none;
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .brief-facts li {
+    position: relative;
+    padding-left: 22px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #2d3340;
+  }
+  .brief-facts li:before {
+    content: "";
+    position: absolute;
+    left: 2px; top: 8px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+  .criteria {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .criterion {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #2d3340;
+    box-shadow: var(--shadow);
+  }
+  .criterion .cr-label {
+    display: block;
+    font-weight: 500;
+    color: var(--teal);
+    margin-bottom: 6px;
+    font-size: 14.5px;
+  }
+  @media (max-width: 760px) {
+    .criteria { grid-template-columns: 1fr; }
+  }
+
+  /* ===== Notes tab ===== */
+  .note-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .note-card .note-title {
+    font-weight: 500;
+    font-size: 16px;
+    color: var(--navy);
+    outline: none;
+    border-radius: 6px;
+    padding: 2px 5px;
+    margin: -2px -5px 4px;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .note-card .note-body {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #2d3340;
+    outline: none;
+    border-radius: 8px;
+    padding: 5px;
+    margin: 4px -5px 0;
+    min-height: 38px;
+    white-space: pre-wrap;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .note-card .note-title:focus,
+  .note-card .note-body:focus { background: #fff; box-shadow: 0 0 0 3px var(--teal-soft); }
+  .note-card [contenteditable]:empty:before {
+    content: attr(data-ph);
+    color: #9aa1ad;
+  }
+  .note-card .note-del { display: block; text-align: right; margin-top: 10px; }
+  .note-head { display: flex; align-items: flex-start; gap: 10px; }
+  .note-head .note-title { flex: 1 1 auto; margin-bottom: 0; cursor: text; }
+  .note-chev {
+    flex: 0 0 auto;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+    margin-top: -2px;
+  }
+  .note-chev:hover { background: var(--bg); color: var(--text); }
+  .note-chev svg { width: 16px; height: 16px; transition: transform 0.22s ease; }
+  .note-card.open .note-chev svg { transform: rotate(90deg); }
+  .note-collapse { display: none; }
+  .note-card.open .note-collapse { display: block; }
+  .notes-empty {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 28px 4px;
+  }
+
+  /* ===== Global search ===== */
+  .global-search-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(247, 248, 250, 0.92);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    padding: 16px 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .gs-wrap { position: relative; max-width: 920px; }
+  .gs-icon {
+    position: absolute;
+    left: 15px; top: 50%;
+    transform: translateY(-50%);
+    width: 18px; height: 18px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  #global-search {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px 38px 12px 44px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  #global-search:focus { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
+  #global-search::placeholder { color: #9aa1ad; }
+  .gs-clear {
+    position: absolute;
+    right: 12px; top: 50%;
+    transform: translateY(-50%);
+    width: 22px; height: 22px;
+    border: none; background: #eef1f5;
+    color: var(--muted);
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px; line-height: 1;
+    display: none;
+    align-items: center; justify-content: center;
+  }
+  .gs-clear.show { display: flex; }
+  .gs-clear:hover { background: #e2e6ec; color: var(--text); }
+
+  .global-results {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0; right: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(15, 31, 61, 0.14);
+    max-height: 62vh;
+    overflow-y: auto;
+    display: none;
+    z-index: 40;
+  }
+  .global-results.show { display: block; }
+  .gr-head {
+    padding: 11px 16px;
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+    background: #fff;
+  }
+  .gr-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  .gr-item:last-child { border-bottom: none; }
+  .gr-item:hover, .gr-item.active { background: var(--bg); }
+  .gr-top { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .gr-tab {
+    font-size: 11px; font-weight: 500;
+    color: #fff; background: var(--teal);
+    padding: 2px 9px; border-radius: 999px;
+  }
+  .gr-tag { font-size: 12px; color: var(--muted); }
+  .gr-title { font-weight: 500; font-size: 14.5px; color: var(--navy); }
+  .gr-snippet { font-size: 13px; color: #4a5568; line-height: 1.5; margin-top: 3px; }
+  .gr-snippet mark, .gr-title mark {
+    background: #ffe9a8; color: inherit;
+    padding: 0 1px; border-radius: 3px;
+  }
+  .gr-empty { padding: 18px 16px; color: var(--muted); font-size: 14px; }
+
+  /* Flash highlight when jumping to a search result */
+  .search-flash { animation: searchFlash 1.8s ease; border-radius: 10px; }
+  @keyframes searchFlash {
+    0%, 22% { box-shadow: 0 0 0 3px var(--teal); background: var(--teal-soft); }
+    100% { box-shadow: 0 0 0 0 rgba(29,158,117,0); background: transparent; }
+  }
+
+  @media (max-width: 900px) {
+    .global-search-bar { padding: 14px 24px; }
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 900px) {
+    .sidebar { width: 180px; flex-basis: 180px; }
+    .panel { padding: 28px 24px 60px; }
+    .page-head h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">Legora<span class="dot">.</span></div>
+      <div class="sub">Interview Prep</div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-tab="brief">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+        Brief
+      </button>
+      <button data-tab="checklist">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Checklist
+      </button>
+      <button data-tab="talking">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Talking Points
+      </button>
+      <button data-tab="glossary">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Glossary
+      </button>
+      <button data-tab="notes">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        Notes
+      </button>
+    </nav>
+    <div class="foot">
+      Interview: <span class="countdown">Thu 12 June</span><br />
+      Discovery first. Pitch second.<br />Pilot close third.
+    </div>
+  </aside>
+
+  <!-- ===== Content ===== -->
+  <main class="content" id="content">
+    <div class="global-search-bar">
+      <div class="gs-wrap">
+        <svg class="gs-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="global-search" type="text" placeholder="Search everything — e.g. competitors, Harvey, pilot, accuracy…" autocomplete="off" />
+        <button class="gs-clear" id="gs-clear" title="Clear" aria-label="Clear search">&times;</button>
+        <div class="global-results" id="global-results"></div>
+      </div>
+    </div>
+
+    <section class="panel" id="panel-brief" data-scrollkey="brief">
+      <div class="page-head">
+        <h1>The Brief</h1>
+        <p>The interview challenge, your mission, and the assessment criteria — reread before each session.</p>
+      </div>
+
+      <div class="brief-section" id="brief-challenge">
+        <h2>The Challenge</h2>
+        <p>You're stepping into a critical moment in Legora's growth journey. A prospective client has expressed interest in exploring AI for their legal operations, but they haven't yet seen our platform in action. Your challenge is to navigate the complete sales cycle from first meaningful conversation through to securing a structured pilot programme.</p>
+        <p>This isn't just about demonstrating features. It is about understanding their world, diagnosing their pain points, and articulating a compelling vision for how Legora can transform their legal workflows. You'll need to balance strategic thinking with tactical execution, building trust whilst advancing the sale.</p>
+      </div>
+
+      <div class="brief-callout" id="brief-mission">
+        <h2>Your Mission</h2>
+        <p>You're meeting with the <strong>Chief Innovation Officer</strong> at a full-service international law firm with approximately <strong>1,200 lawyers across multiple jurisdictions</strong>. They're a former M&amp;A partner with 15 years of practice experience who now drives the firm's technology strategy.</p>
+        <ul class="brief-facts">
+          <li>Uses <strong>iManage</strong> for document management</li>
+          <li>Previously trialled <strong>Microsoft Co-Pilot</strong> (but didn't purchase licences)</li>
+          <li>Currently evaluating <strong>Harvey</strong> alongside other AI solutions</li>
+          <li>The partnership is <strong>cautiously optimistic</strong> about AI but concerned about adoption, accuracy, and demonstrable ROI</li>
+        </ul>
+      </div>
+
+      <div class="brief-section" id="brief-criteria">
+        <h2>What We're Looking For</h2>
+        <p>This will be a live roleplay where you'll engage directly with the buyer. We want to see how you navigate a real sales conversation—how you build rapport, ask questions, position value, and move the deal forward. Your approach should demonstrate:</p>
+        <div class="criteria">
+          <div class="criterion"><span class="cr-label">Discovery excellence</span>How do you uncover the real problems beneath surface-level requests? What questions reveal the most valuable insights?</div>
+          <div class="criterion"><span class="cr-label">Strategic positioning</span>How do you differentiate Legora in a crowded market? How do you handle objections about competitors, security, or AI accuracy?</div>
+          <div class="criterion"><span class="cr-label">Value articulation</span>How does the product work, and how do these capabilities translate into business outcomes that resonate with this specific buyer?</div>
+          <div class="criterion"><span class="cr-label">Consultative selling</span>How do you balance educating the prospect, demonstrating expertise, and advancing toward a commercial outcome?</div>
+          <div class="criterion"><span class="cr-label">Executive presence</span>How do you bring enthusiasm and momentum to the conversation whilst remaining credible and professional?</div>
+          <div class="criterion"><span class="cr-label">Adaptability</span>How do you read the room and adjust your approach based on buyer signals and concerns?</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-checklist" data-scrollkey="checklist">
+      <div class="page-head">
+        <h1>Prep Checklist</h1>
+        <p>Daily tasks from Friday through interview day. Tick as you go — notes save automatically.</p>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span class="label" id="progress-label">0 / 0 tasks complete</span>
+          <span class="pct" id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+      <div id="days"></div>
+    </section>
+
+    <section class="panel" id="panel-talking" data-scrollkey="talking">
+      <div class="page-head">
+        <h1>Talking Points</h1>
+        <p>The five phases of the conversation. Every card is editable — click to rewrite, reset any time.</p>
+      </div>
+      <div id="phases"></div>
+    </section>
+
+    <section class="panel" id="panel-glossary" data-scrollkey="glossary">
+      <div class="page-head">
+        <h1>Glossary</h1>
+        <p>Product, market, competitor and stat reference. Search live, filter by category, add your own notes.</p>
+      </div>
+      <div class="glossary-controls">
+        <input class="search-box" id="gloss-search" type="text" placeholder="Search terms and definitions…" />
+        <div class="filters" id="gloss-filters"></div>
+        <button class="add-btn" id="gloss-add" style="margin-top:14px;"><span class="plus">+</span> Add glossary item</button>
+      </div>
+      <div id="gloss-list"></div>
+    </section>
+
+    <section class="panel" id="panel-notes" data-scrollkey="notes">
+      <div class="page-head">
+        <h1>Notes</h1>
+        <p>Your own scratchpad. Add as many notes as you like — everything saves automatically.</p>
+      </div>
+      <div class="glossary-controls">
+        <input class="search-box" id="notes-search" type="text" placeholder="Search your notes…" />
+        <button class="add-btn" id="notes-add" style="margin-top:14px;"><span class="plus">+</span> Add note</button>
+      </div>
+      <div id="notes-list"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* =========================================================================
+   LEGORA INTERVIEW PREP — single-file app
+   -------------------------------------------------------------------------
+   All editable content lives in the DATA objects below. Edit freely:
+   change titles, notes, talking points, glossary entries. The render
+   functions read from these objects on load. Saved edits (ticks + notes)
+   live in localStorage and take precedence over the defaults below, so to
+   force a fresh reload of edited defaults, clear the relevant localStorage
+   key in your browser console.
+
+   localStorage keys:
+     legora-checklist-v3      checklist ticks + note edits
+     legora-open-days-v1      which day sections are expanded
+     legora-talkingpoints-v1  talking point card edits
+     legora-glossary-notes-v1 glossary user notes
+     legora-active-tab-v1     last open tab
+   ========================================================================= */
+
+/* ---------------------------------------------------------------------------
+   TAB 1 DATA — CHECKLIST
+   Each day: { id, name, meta, tasks: [{ id, title, detail, tags, note }] }
+   --------------------------------------------------------------------------- */
+const CHECKLIST = [
+  {
+    id: "fri",
+    name: "Saturday 7 Jun",
+    meta: "Factbase & product deep dive — start here (2–3 hrs)",
+    tasks: [
+      {
+        id: "fri-1",
+        title: "Build Legora product module map",
+        detail: "Map every module into a one-page cheat sheet you can visualise without notes during roleplay.",
+        tags: ["Product"],
+        note: "Core modules to map: aOS (Agentic Operating System — the flagship, launched May 2026), Agent (autonomous task executor), Workflows (multi-step automation, built in natural language), Vault (multi-document repository for large doc sets), Portal (client collaboration layer, white-labelled), Legal Research via Qura acquisition, Monitors via Graceview acquisition (regulatory intel, 100+ jurisdictions). Integrations: iManage, Intralinks DealCentre, Datasite, DocuSign, Everlaw. Security: ISO 27001, ISO 42001, AICPA SOC 2, GDPR, zero AI training on client data."
+      },
+      {
+        id: "fri-2",
+        title: "Read all 2026 press releases on legora.com/newsroom",
+        detail: "Every acquisition, funding announcement, partnership from the last 90 days.",
+        tags: ["Product", "Market"],
+        note: "Key facts to absorb: Series D $550M at $5.55B valuation (March 2026) led by Accel. Extended +$50M with Atlassian and NVentures (April 2026). Four acquisitions since Series D: Walter AI (agentic automation, March), Qura (legal research, April), Graceview (regulatory intel, May), Cadastral (real estate AI, June). aOS launched May 2026. BCLP selected Legora as firmwide platform. Deloitte expanded strategic alliance. Intralinks DealCentre integration live. Total raised ~$866M. 800+ customers across 50+ markets."
+      },
+      {
+        id: "fri-3",
+        title: "Research iManage integration specifically",
+        detail: "The prospect firm uses iManage. This is your immediate stack compatibility proof point.",
+        tags: ["Product"],
+        note: "Talking point: \"You're already on iManage — Legora plugs directly into that environment. Your lawyers don't change how they find documents. The AI layer sits on top of your existing workflow rather than replacing it. That's exactly what failed with Copilot — it asked lawyers to change their behaviour. We don't.\" Find specific technical details on legora.com about the iManage connector before the interview."
+      },
+      {
+        id: "fri-4",
+        title: "Watch Legora product demo videos on YouTube",
+        detail: "Get visual fluency with the interface so you can describe the UX credibly.",
+        tags: ["Product"],
+        note: "Things to look for: how Workflows are built (natural language, no code), how Vault handles bulk document upload and parallel review, how Portal looks from the client side, how the Agent presents its outputs for lawyer review. You're describing a product you haven't demoed — visual fluency makes the difference between sounding like a salesperson and sounding like someone who actually knows the product."
+      },
+      {
+        id: "fri-5",
+        title: "Read GC AI Legora review 2026",
+        detail: "gc.ai/blog/legora-legal-ai-review — best independent breakdown of every module.",
+        tags: ["Product", "Market"],
+        note: "Key takeaways to extract: which modules are strongest for law firms vs in-house, where the edges/gaps are (so you're not blindsided), the business case data points. Note: GC AI is a competitor so the review has a slant — read it for the factual module descriptions and the honest gap analysis, not the competitive framing."
+      }
+    ]
+  },
+  {
+    id: "sat",
+    name: "Sunday 8 Jun",
+    meta: "Market, business case, sales methodology & first roleplay (Full day)",
+    tasks: [
+      {
+        id: "sat-1",
+        title: "Read Thomson Reuters AI adoption article 2026",
+        detail: "\"The AI adoption board game\" — thomsonreuters.com. Extract 5–6 stats to use conversationally.",
+        tags: ["Market"],
+        note: "Stats to memorise: (1) Average lawyer frees 240 hours/year through AI = ~£19,000 of time annually. For 1,200 lawyers fully deployed = ~£23M+ capacity. (2) Firms with formal AI strategy are 3.9× more likely to experience critical benefits vs ad-hoc adopters. (3) 71% of strategic-tier firms see ROI vs near-zero for unstructured adopters. (4) 9.7% law firm tech spend growth in 2025 — fastest ever. Use stat (2) to frame the CIO's internal challenge: getting partner buy-in for a structured programme is itself the competitive advantage."
+      },
+      {
+        id: "sat-2",
+        title: "Read Best Law Firms AI ROI article Jan 2026",
+        detail: "bestlawfirms.com — honest assessment of where AI is and isn't delivering yet.",
+        tags: ["Market"],
+        note: "Key framing to internalise: some firms have entered a \"trough of disillusionment\" — inflated expectations meeting reality. Use this to show you understand the landscape: \"We're at the point where the firms that get real ROI are the ones who treat this as a strategic programme, not an experiment. That's exactly why the pilot structure matters.\" This also helps you anticipate sceptical questions from a CIO who's been burned by Copilot already."
+      },
+      {
+        id: "sat-3",
+        title: "Read Bind Legal Harvey vs Legora comparison",
+        detail: "bindlegal.com/resources/comparisons — best competitive breakdown of philosophical differences.",
+        tags: ["Market", "Sales"],
+        note: "Core differentiation to internalise: Harvey = US-first, deep LexisNexis integration, Am Law 100 focus, 20-seat minimum $300k+. Legora = international-first, iManage integration, aOS + Portal collaboration layer, legal engineers embedded in rollout, 10-seat minimum ~$30k. For a 1,200-lawyer multi-jurisdiction international firm: Harvey's US depth is a weakness, not a strength. Legora's international coverage across 50+ markets and the Portal client collaboration layer are directly relevant to how this firm operates."
+      },
+      {
+        id: "sat-4",
+        title: "Build buyer persona profile",
+        detail: "Map what the CIO worried about as M&A partner vs what they worry about now as CIO.",
+        tags: ["Sales"],
+        note: "As M&A partner they worried about: accuracy (wrong answer = liability), speed (deal timelines), cross-border complexity (multi-jurisdiction diligence), junior lawyer quality control. As CIO they now worry about: adoption (will partners and associates actually use it?), security and data confidentiality (client data in AI systems), demonstrable ROI to justify spend to partnership, change management at scale, not getting burned again after Copilot failure. Your job is to speak to both identities — they haven't stopped being a lawyer, they've added a technology lens on top."
+      },
+      {
+        id: "sat-5",
+        title: "Write 10 discovery questions ranked by insight value",
+        detail: "Three buckets: Copilot post-mortem, current state pain, success definition.",
+        tags: ["Sales"],
+        note: "Top discovery questions: (1) \"When Copilot didn't land — what specifically wasn't working? Was it the output quality, the adoption, or something else?\" (2) \"If I asked your highest-billing M&A partner what their most painful non-billable hour looks like — what would they say?\" (3) \"What does AI success look like to the partnership in 12 months — is it a cost story, a capacity story, or a quality story?\" (4) \"How are you currently thinking about the Harvey evaluation — what's the decision framework?\" (5) \"What would need to be true for a pilot to become a firm-wide rollout?\" These reveal budget, politics, and decision criteria simultaneously."
+      },
+      {
+        id: "sun-1",
+        title: "Map Legora modules to M&A deal lifecycle",
+        detail: "Build the narrative arc from matter intake to client delivery using Legora's stack.",
+        tags: ["Product", "Sales"],
+        note: "The narrative: Matter intake (Agent handles triage and routing) → Legal research (Qura searches and contextualises case law and precedent) → Due diligence (Vault ingests data room, Workflows run parallel document review across hundreds of files simultaneously) → Cross-border regulatory checks (Graceview Monitors flag regulatory changes across relevant jurisdictions in real time) → Drafting (Agent generates first drafts using firm's own precedent library) → Client delivery (Portal gives client a white-labelled secure workspace to review, comment, and collaborate — replacing email chains). Total: the entire M&A workflow in one connected system, configured to how your firm actually works."
+      },
+      {
+        id: "sun-2",
+        title: "Build objection response cards — 3 core objections",
+        detail: "Write crisp responses under 90 seconds each. Practise until fluent without notes.",
+        tags: ["Sales", "Practice"],
+        note: "OBJECTION 1 — \"AI accuracy concerns us\": \"That's the right question and I'd be worried if it didn't. Two things: first, Legora is legal-native — trained on legal content, not general internet text, which is categorically different from Copilot or ChatGPT. Second, the way we address accuracy in a pilot is to run a head-to-head on documents your team knows cold — your lawyers grade the output. We don't ask you to trust us, we ask you to test us on your own work. What does your accuracy bar look like — is it research, drafting, or review that concerns you most?\" // OBJECTION 2 — \"Our lawyers won't adopt it\": \"That's actually the most important thing you've said. Adoption is the thing that kills every legal AI rollout — and it's never a technology problem, it's an implementation problem. That's exactly why we have legal engineers. They're lawyers who sit with your practice groups, configure the workflows to how your team actually works, and stay embedded through the rollout. At BCLP — a firm of comparable scale — the legal engineering partnership was the single factor the firm cited for choosing us over the alternatives. Can I ask: when Copilot failed, was it the output quality or was it that lawyers just stopped logging in?\" // OBJECTION 3 — \"Harvey seems more established in the US\": \"Harvey is excellent — I'd be surprised if they weren't on your list. Their strength is depth in the US market, particularly with US legal databases. For a firm of your profile — 1,200 lawyers across multiple jurisdictions — the question is whether US depth or international breadth matters more. Our coverage spans 50+ markets, our legal research is built for multi-jurisdiction work, and our client collaboration layer through Portal is something Harvey doesn't have. I'd actually suggest you run both through the same pilot criteria and let your lawyers decide. We're confident in that comparison.\""
+      },
+      {
+        id: "sun-3",
+        title: "Draft pilot proposal structure",
+        detail: "Design the specific pilot you'll propose as your close ask.",
+        tags: ["Sales"],
+        note: "Pilot proposal: 30–50 lawyers in the M&A practice group. 90 days. Legora legal engineers embedded from week one — attending team meetings, configuring workflows to the firm's precedent library and deal structures. Three success metrics defined upfront: (1) Time reduction on due diligence tasks (baseline vs AI-assisted, measured in hours per deal), (2) Output accuracy score (lawyers grade AI output against their own standard on 20 real documents), (3) Associate adoption rate at 60 days (target: 80%+ logging in weekly). Go/no-go decision at 90 days with clear criteria. Close line: \"What would this pilot need to prove for it to be a clear yes at the partnership level? Let's design the metrics together so you're not selling it internally — the data does that for you.\""
+      },
+      {
+        id: "sun-4",
+        title: "First full mock roleplay — complete conversation",
+        detail: "Full 30-min roleplay with Claude as the CIO. Cover opening, discovery, Harvey objection, pilot close.",
+        tags: ["Roleplay"],
+        note: "Ask Claude: \"Run a mock roleplay as the CIO described in my Legora interview brief. Be a tough but fair buyer — cautiously optimistic, has been burned by Copilot, is actively evaluating Harvey, will push on adoption and accuracy. Run the full conversation from my opening line through to pilot proposal. After, give me specific feedback on: what built trust, what felt like a pitch, where I lost momentum, and what the strongest and weakest moments were.\""
+      },
+      {
+        id: "sun-5",
+        title: "Read Factor 2026 GenAI in Legal Benchmarking Report",
+        detail: "law.com coverage — 82.7% have AI access but trust and ROI lag.",
+        tags: ["Market"],
+        note: "Key insight to use: \"82% of legal teams now have access to AI — but the gap between access and trust is the real story. Most firms have a tool. Very few have a programme.\" This is the framing that positions Legora not as another AI tool but as the infrastructure for a real programme. It also validates the CIO's caution — their scepticism is rational and shared across the industry."
+      }
+    ]
+  },
+  {
+    id: "mon",
+    name: "Monday 9 Jun",
+    meta: "Pilot design & security deep-dive (2–3 hrs)",
+    tasks: [
+      {
+        id: "mon-1",
+        title: "Security and compliance deep-dive",
+        detail: "ISO 27001, ISO 42001, AICPA SOC 2, GDPR, zero data retention. Know it better than they do.",
+        tags: ["Product"],
+        note: "Security talking points: \"Legora has never and will never train its models on client data — that's contractually guaranteed, not just a policy. Every matter is permission-controlled at the file level through our Trust Centre architecture. We're ISO 27001 certified (information security), ISO 42001 certified (AI management systems — a standard most legal AI vendors don't even have), AICPA SOC 2, and GDPR compliant. For your client confidentiality obligations, the key question is data residency — we can discuss EU/UK data residency options specifically. Would it help to loop in our security team for a dedicated 30-minute call alongside the pilot discussion?\""
+      },
+      {
+        id: "mon-2",
+        title: "Read BCLP case study press release",
+        detail: "legora.com/newsroom — know exactly why BCLP chose Legora after rigorous evaluation.",
+        tags: ["Market", "Sales"],
+        note: "Three reasons BCLP cited: (1) Intuitive platform — lawyers found it easy to use without training overhead. (2) Output quality — the AI results were trusted by lawyers who knew the subject matter. (3) Legal engineering team — Legora's lawyers worked alongside BCLP's lawyers to configure and roll out the platform, including presenting at the Partner Conference and Associate events. Use this as social proof: \"The firm closest in profile to yours — full-service international, comparable scale — went through a rigorous competitive evaluation and chose us for three specific reasons. Let me tell you what they were.\" Then deliver the three points."
+      },
+      {
+        id: "mon-3",
+        title: "Refine pilot financial frame",
+        detail: "Build a rough ROI calculation the CIO can take to the partnership.",
+        tags: ["Sales"],
+        note: "Simple frame: 40 lawyers in pilot × 3 hours saved per week × 12 weeks × average blended rate of £300/hr = £432,000 of capacity created in the pilot alone. Against a pilot cost of roughly £10–15k. That's a 30:1 ROI ratio in the pilot before any firm-wide rollout. Present this as a framework, not a guarantee: \"We've seen firms get anywhere from 2 to 5 hours per lawyer per week in the first 90 days. If your M&A team gets even half of that, the pilot pays for itself many times over. The number we'd want to establish together is your blended rate and your baseline hours on due diligence — your finance team will have that.\""
+      },
+      {
+        id: "mon-4",
+        title: "Second mock roleplay — CIO pushes hard on Harvey",
+        detail: "Focused scenario: CIO says \"Harvey demoed last week and we were impressed.\"",
+        tags: ["Roleplay"],
+        note: "Ask Claude: \"Run a focused roleplay scenario. I'm a Legora AE. You're the CIO. Your opening line is: 'I'll be direct — Harvey demoed for us last week and frankly we were impressed. Make the case for why we should run a separate pilot with you.' Push back on my answers, be sceptical but not hostile. End the scenario when I've either landed a pilot proposal or lost the deal. Then tell me what made the difference.\""
+      }
+    ]
+  },
+  {
+    id: "tue",
+    name: "Tuesday 10 Jun",
+    meta: "Executive presence & narrative (2–3 hrs)",
+    tasks: [
+      {
+        id: "tue-1",
+        title: "Write and rehearse your opening 3 minutes",
+        detail: "Rapport, context-setting, agenda framing. Must invite them to talk, not present at them.",
+        tags: ["Practice"],
+        note: "Draft opening: \"Thanks for making time — I know your calendar is brutal. I've done some homework on the firm and I have some thoughts, but honestly the most useful thing I can do in the next hour is understand your world properly before I say anything about ours. You've been on both sides of this — 15 years as an M&A partner, now driving the technology agenda. I'd love to start there: what's changed in how you think about legal technology since you stepped out of practice? [PAUSE — let them talk.] That context really helps. I want to make sure what I show you today is actually relevant to where you're trying to get to — not just a product tour. Would it be alright if I ask a few questions first before we get into the platform?\" Key: end on a question, not a statement. Make them feel heard before they feel sold to."
+      },
+      {
+        id: "tue-2",
+        title: "Build social proof story bank",
+        detail: "One concrete outcome story per core module, using real customers.",
+        tags: ["Sales", "Practice"],
+        note: "Stories to prepare: (1) BCLP (scale): \"A firm of comparable scale to yours went through a rigorous competitive evaluation — including Harvey — and rolled out Legora firm-wide. The three things they cited were intuitive design, output quality, and the legal engineering partnership. Their lawyers were using it independently within weeks.\" (2) Linklaters (multi-jurisdiction): \"Linklaters — one of the Magic Circle firms — chose Legora specifically because of our multi-jurisdiction coverage. For a firm doing cross-border M&A, the ability to run research and regulatory checks across 50+ markets in one platform is the use case.\" (3) White & Case (M&A): \"White & Case, one of the leading M&A firms globally, is a Legora customer — they use the Workflows product specifically for due diligence automation.\" (4) Deloitte (enterprise): \"Deloitte expanded their strategic alliance with us in May 2026 — they're now using Legora both internally and as part of their implementation offering for clients.\""
+      },
+      {
+        id: "tue-3",
+        title: "Curveball prep — 5 questions you hope they don't ask",
+        detail: "Honest, confident answers. Don't dodge — reframe to strengths.",
+        tags: ["Practice"],
+        note: "Q1: \"What's the pricing?\" — \"For a firm of your scale the commercial structure is seat-based with a minimum of around 10 seats — for a pilot of 30–50 lawyers we'd be talking in the range of £X. I'd rather get you to a point where the ROI case is clear before we get into pricing specifics, but I'm happy to share a ballpark and the pilot economics now if that's useful.\" Q2: \"How do you handle hallucinations?\" — \"We're legal-native which dramatically reduces the baseline hallucination rate vs general AI, but we don't claim zero errors — no honest vendor will. What we do is make outputs auditable: every research result cites its source, every drafted clause can be traced to a precedent. Lawyers can verify the reasoning, not just the output. We'd rather you trust but verify than trust blindly.\" Q3: \"Why not just use ChatGPT with our own prompts?\" — \"You could, and some firms try that. The difference is legal-native training, security architecture that's client-confidentiality compliant, workflow automation that works across hundreds of documents simultaneously, and a legal engineering team that configures it to your specific practice — not a general-purpose chatbot you have to prompt-engineer yourself. Copilot was essentially that approach and you didn't proceed with it.\" Q4: \"What jurisdictions are you weakest in?\" — \"Be honest about current state, then: we just acquired Qura, the leading European legal research platform, and Graceview for regulatory monitoring across 100+ jurisdictions. Coverage is expanding rapidly — what jurisdictions matter most for your practice and I'll give you a straight answer on where we are today.\" Q5: \"What if partners don't buy in?\" — \"Partner buy-in is the real implementation challenge — not the technology. It's why we embed legal engineers who attend partner meetings and configure the system around partner-level workflows, not just associate work. The BCLP rollout included presentation at the Partner Conference. We'd want to design that into your pilot from the start.\""
+      },
+      {
+        id: "tue-4",
+        title: "Review Legora aOS launch materials",
+        detail: "artificiallawyer.com May 2026 + legora.com/product/aos. Practise the 2-sentence explanation.",
+        tags: ["Product"],
+        note: "Two-sentence version: \"Legora aOS is the infrastructure that runs your entire legal workflow — not a chatbot you prompt, but an operating system that orchestrates specialist AI agents to execute work from matter intake through to client delivery, with your lawyers supervising the decisions.\" Why it matters to a CIO: the shift from \"tool\" to \"operating system\" is the difference between buying software and building a capability that compounds over time. Analogy: \"iManage is your document operating system. Legora aOS is your legal work operating system. They run together.\""
+      }
+    ]
+  },
+  {
+    id: "wed",
+    name: "Wednesday 11 Jun",
+    meta: "Final mock & consolidation (2 hrs)",
+    tasks: [
+      {
+        id: "wed-1",
+        title: "Third mock roleplay — full run, no notes, cold start",
+        detail: "Complete conversation without reference material. Record if possible.",
+        tags: ["Roleplay"],
+        note: "Ask Claude: \"Run the full Legora sales roleplay from my interview brief — CIO at a 1,200-lawyer international firm, former M&A partner, tried Copilot, evaluating Harvey. Go from my opening through discovery, objections, and pilot close. Don't break character. After, give me a structured debrief: (1) Did I earn the right to pitch before pitching? (2) Which discovery questions revealed the most? (3) Did the Harvey response build or lose credibility? (4) Was the pilot close specific enough? (5) What's the one thing I should change?\""
+      },
+      {
+        id: "wed-2",
+        title: "Debrief and tighten one weak area only",
+        detail: "Pick the single weakest moment from the mock and drill just that.",
+        tags: ["Practice"],
+        note: "Common weak areas to watch for: (1) Pitching too early — going into product before you've diagnosed the pain. Fix: practise staying in discovery mode for a full 10 minutes before mentioning any feature. (2) Harvey response sounds defensive — any hint of trash-talking loses credibility with a sophisticated buyer. Fix: practise genuine curiosity (\"What specifically impressed you about Harvey?\") before positioning. (3) Pilot close is too vague — \"we'd love to run a trial\" is not a close. Fix: practise the specific ask: \"30–50 lawyers, M&A group, 90 days, three metrics we define together — does that structure make sense to bring to your partnership?\""
+      },
+      {
+        id: "wed-3",
+        title: "Save and print prep materials for Thursday morning",
+        detail: "Quick scan of glossary and top 5 stats only. Nothing new today.",
+        tags: ["Practice"],
+        note: "The 5 numbers to have cold: (1) 240 hrs/lawyer/year freed. (2) 3.9× ROI for firms with formal AI strategy. (3) 800+ customers across 50+ markets. (4) $5.55B valuation, $866M raised. (5) Four acquisitions in 2026: Walter AI, Qura, Graceview, Cadastral. Everything else you know. Sleep well."
+      }
+    ]
+  },
+  {
+    id: "thu",
+    name: "Thursday 12 Jun",
+    meta: "Interview",
+    tasks: [
+      {
+        id: "thu-1",
+        title: "Morning scan — glossary and 5 stats only (15 min max)",
+        detail: "No new material. Review and go.",
+        tags: ["Practice"],
+        note: "Mindset going in: you are not trying to impress them with what you know. You are trying to understand their problem better than anyone else has. The best salespeople in these roleplays are the ones who make the interviewer feel genuinely heard — not the ones with the most product knowledge. Discovery first. Pitch second. Pilot close third."
+      },
+      {
+        id: "thu-2",
+        title: "Reread your opening 3 minutes",
+        detail: "One final read of your opening before you go in.",
+        tags: ["Practice"],
+        note: "Remember: end your opening on a question. Silence after the question is fine — don't fill it. If they give a one-word answer, follow up: \"Tell me more about that.\" The conversation should feel like a consultation, not a presentation."
+      },
+      {
+        id: "thu-3",
+        title: "Interview — go land it",
+        detail: "You've done the work. Trust the prep. Listen more than you speak in the first 10 minutes.",
+        tags: ["Roleplay"],
+        note: "One sentence: the interviewer is looking for someone who makes a sophisticated buyer feel understood, not someone who knows every product feature. Be that person."
+      }
+    ]
+  }
+];
+
+/* ---------------------------------------------------------------------------
+   TAB 2 DATA — TALKING POINTS
+   Each phase: { id, title, goal, cards: [{ id, title, body }] }
+   --------------------------------------------------------------------------- */
+const TALKING_POINTS = [
+  {
+    id: "p1",
+    title: "Phase 1: Opening & rapport",
+    goal: "First 3–5 min · Make them feel heard before they feel sold to. Earn the right to ask questions.",
+    cards: [
+      {
+        id: "p1-1",
+        title: "The respectful opener",
+        body: "\"Thanks for making time — I know how packed things get. I've done some homework but the most useful thing I can do right now is understand your world properly before I say anything about ours.\""
+      },
+      {
+        id: "p1-2",
+        title: "Acknowledge their dual identity",
+        body: "\"You've been on both sides of this — 15 years as a practitioner, now driving the technology agenda. That's a genuinely rare perspective and I'm curious: what's changed most in how you think about legal technology since you stepped out of practice?\""
+      },
+      {
+        id: "p1-3",
+        title: "Earn the right to ask questions",
+        body: "\"Before I show you anything — would it be alright if I ask a few questions first? I want to make sure what I show you is relevant to where you're actually trying to get to, not just a product tour.\""
+      }
+    ]
+  },
+  {
+    id: "p2",
+    title: "Phase 2: Discovery",
+    goal: "Min 5–15 · Diagnose real pain beneath surface-level interest. Uncover budget, politics, and decision criteria simultaneously.",
+    cards: [
+      {
+        id: "p2-1",
+        title: "The Copilot post-mortem",
+        body: "\"You trialled Copilot and didn't proceed — that's actually really useful context. What specifically wasn't working? Was it output quality, adoption, or something else?\" [THEN LISTEN — don't fill the silence. Every specific answer is ammunition for your positioning.]"
+      },
+      {
+        id: "p2-2",
+        title: "Find the highest-pain workflow",
+        body: "\"If I asked your highest-billing M&A partner what their most painful non-billable hour looks like — what would they say?\""
+      },
+      {
+        id: "p2-3",
+        title: "Uncover the success definition",
+        body: "\"What does AI success look like to the partnership in 12 months — is it a cost story, a capacity story, or a quality story? That distinction matters a lot for how we'd design a pilot.\""
+      },
+      {
+        id: "p2-4",
+        title: "Understand the Harvey dynamic",
+        body: "\"How are you currently thinking about the Harvey evaluation — what's the decision framework you're using to compare?\" [Don't be defensive — be curious. Their answer tells you what you need to beat.]"
+      },
+      {
+        id: "p2-5",
+        title: "The scale question",
+        body: "\"You have 1,200 lawyers across multiple jurisdictions — is the goal to find something that works for one practice group first, or is there partnership appetite for something firm-wide from the start?\""
+      }
+    ]
+  },
+  {
+    id: "p3",
+    title: "Phase 3: Positioning & value articulation",
+    goal: "Min 15–30 · Connect Legora's capabilities to their specific pain. Not a product tour — a diagnosis response.",
+    cards: [
+      {
+        id: "p3-1",
+        title: "The operating system frame",
+        body: "\"What we've built isn't another AI assistant you prompt. Legora aOS is an agentic operating system — it orchestrates specialist AI agents to execute your legal workflows from matter intake through to client delivery, with your lawyers supervising the decisions. The analogy is: iManage is your document operating system. Legora aOS is your legal work operating system. They run together.\""
+      },
+      {
+        id: "p3-2",
+        title: "The M&A workflow narrative",
+        body: "\"Let me make that concrete for M&A. A deal comes in — the Agent handles intake and triage. Qura, our legal research engine, pulls and contextualises the relevant precedents and case law across jurisdictions. The Workflows product runs parallel review across the data room — hundreds of documents simultaneously, flagging issues against your firm's own risk criteria. Graceview Monitors flag any regulatory changes across relevant jurisdictions in real time. The Agent drafts using your precedent library. And Portal gives your client a white-labelled secure workspace to review and collaborate — replacing the email chain. That's the entire workflow in one connected system, configured to how your firm actually works.\""
+      },
+      {
+        id: "p3-3",
+        title: "The international coverage differentiator",
+        body: "\"For a multi-jurisdiction firm like yours, the coverage question is critical. Harvey is excellent — their depth in the US market is genuine. But for cross-border work across 50+ markets, our coverage and the way Graceview monitors regulatory change globally is the thing that matters. Linklaters chose us specifically for this reason.\""
+      },
+      {
+        id: "p3-4",
+        title: "The iManage proof point",
+        body: "\"You're on iManage — Legora integrates directly with that environment. Your lawyers don't change how they find documents. The AI layer sits on top of your existing workflow rather than replacing it. That's the opposite of what failed with Copilot.\""
+      },
+      {
+        id: "p3-5",
+        title: "Social proof: BCLP",
+        body: "\"The firm I'd point you to is BCLP — full-service international, comparable scale to yours. They ran a rigorous competitive evaluation including Harvey and chose Legora firm-wide. Three reasons: intuitive design their lawyers actually used, output quality that held up under partner scrutiny, and our legal engineering team who configured the platform to their practice and presented at their Partner Conference. That last point is what we'd bring to you.\""
+      }
+    ]
+  },
+  {
+    id: "p4",
+    title: "Phase 4: Objection handling",
+    goal: "As needed · Address concerns without defensiveness. Turn objections into discovery.",
+    cards: [
+      {
+        id: "p4-1",
+        title: "Accuracy objection",
+        body: "\"That's the right question — I'd be worried if it didn't concern you. Two things: Legora is legal-native, trained on legal content, which is categorically different from general AI. And we make outputs auditable — every research result cites its source, every drafted clause traces to a precedent. We don't ask you to trust us blindly. We ask you to test us on documents your lawyers know cold. What does your accuracy bar look like — is it research, drafting, or review that concerns you most?\""
+      },
+      {
+        id: "p4-2",
+        title: "Adoption objection",
+        body: "\"Adoption is the thing that kills every legal AI rollout — and it's never a technology problem, it's an implementation problem. That's exactly why we have legal engineers: lawyers who sit with your practice groups, configure the workflows to how your team actually works, and stay embedded through the rollout. At BCLP, the legal engineering partnership was the single deciding factor. Can I ask — when Copilot failed, was it output quality or was it that lawyers just stopped logging in?\""
+      },
+      {
+        id: "p4-3",
+        title: "Harvey objection",
+        body: "\"Harvey is excellent — I'd be surprised if they weren't on your list. Their strength is US market depth. For your profile — 1,200 lawyers, multiple jurisdictions, cross-border M&A — the question is whether US depth or international breadth matters more. I'd actually suggest you run both through the same pilot criteria and let your lawyers decide. We're confident in that comparison.\""
+      },
+      {
+        id: "p4-4",
+        title: "Security objection",
+        body: "\"Legora has never trained its models on client data — that's contractually guaranteed. Every matter is permission-controlled at the file level. We're ISO 27001, ISO 42001, AICPA SOC 2, and GDPR certified. Would it help to loop in our security team for a dedicated 30 minutes alongside the pilot discussion?\""
+      },
+      {
+        id: "p4-5",
+        title: "ROI / cost objection",
+        body: "\"Let me give you a framework rather than a promise: 40 lawyers in a pilot, 3 hours saved per week, 12 weeks, at your blended rate — the capacity created in the pilot alone dwarfs the cost. We'd want to build that model together using your actual numbers. What does your billing rate look like for the M&A associates who'd be in the pilot?\""
+      }
+    ]
+  },
+  {
+    id: "p5",
+    title: "Phase 5: Pilot close",
+    goal: "Final 5–10 min · Land a specific, structured next step — not a vague trial.",
+    cards: [
+      {
+        id: "p5-1",
+        title: "The specific ask",
+        body: "\"Here's what I'd propose: 30 to 50 lawyers in your M&A practice group, 90 days, with our legal engineers embedded from week one. We define three success metrics upfront — time reduction on due diligence, output accuracy scored by your own lawyers, and adoption rate at 60 days. Clear go/no-go criteria at the end. Not a trial — a structured programme with a decision point.\""
+      },
+      {
+        id: "p5-2",
+        title: "The metric co-design close",
+        body: "\"What would this pilot need to prove for it to be a clear yes at the partnership level? Let's design the metrics together — so you're not selling it internally, the data does that for you.\""
+      },
+      {
+        id: "p5-3",
+        title: "Remove the risk framing",
+        body: "\"The way I think about it: the risk of doing nothing right now is bigger than the risk of a structured 90-day pilot. Your competitors are committing capital to this. The firms that are pulling ahead are the ones who moved from experimentation to programme. This is how you do that.\""
+      },
+      {
+        id: "p5-4",
+        title: "The next step ask",
+        body: "\"What would be most useful as a next step — a technical deep-dive with our legal engineering team, a security review call, or should we start with a commercial outline so you can take something concrete to the partnership?\""
+      }
+    ]
+  }
+];
+
+/* ---------------------------------------------------------------------------
+   TAB 3 DATA — GLOSSARY
+   Each entry: { id, term, category, def, say (optional) }
+   --------------------------------------------------------------------------- */
+const GLOSSARY = [
+  // ---- Product modules ----
+  {
+    id: "g-aos",
+    term: "Legora aOS",
+    category: "Product modules",
+    def: "The Agentic Operating System — Legora's flagship, launched May 2026. A connected system that orchestrates specialist AI sub-agents in parallel to execute legal work end-to-end: matter intake, research, drafting, review, and client delivery. The key narrative shift: from \"AI assistant\" to \"operating system.\"",
+    say: "Say: \"It's not a chatbot. It's the infrastructure that runs your entire legal workflow, with lawyers supervising the decisions.\""
+  },
+  {
+    id: "g-agent",
+    term: "Legora Agent",
+    category: "Product modules",
+    def: "The autonomous AI agent at the centre of aOS. Reviews documents, conducts research, drafts responses, handles administrative work continuously with limited human input. Practical example used at launch: contract redline received at midnight, processed and ready for lawyer review by morning.",
+    say: ""
+  },
+  {
+    id: "g-workflows",
+    term: "Workflows",
+    category: "Product modules",
+    def: "Multi-step agentic automation built in natural language — no code required. Incorporates drafting, tabular reviews, research, translation, and database queries. Customisable to firm's own templates and precedent library. Pre-built: due diligence sequences, compliance checks, risk-factor drafting.",
+    say: "Primary M&A hook — \"We automate your entire DD process, configured to how your team actually works.\""
+  },
+  {
+    id: "g-vault",
+    term: "Vault",
+    category: "Product modules",
+    def: "Multi-document repository. Stores and organises large document sets for AI to work across simultaneously. Critical for M&A diligence where hundreds of documents need parallel review.",
+    say: ""
+  },
+  {
+    id: "g-portal",
+    term: "Portal",
+    category: "Product modules",
+    def: "Client collaboration layer, launched Nov 2025. White-labelled, permission-driven. Firms deliver AI workflows, playbooks, and document sharing to clients in a branded secure workspace. Replaces email as the dominant client collaboration medium.",
+    say: ""
+  },
+  {
+    id: "g-qura",
+    term: "Legal Research (Qura)",
+    category: "Product modules",
+    def: "AI-native legal research acquired April 2026. Understands legal content in context, not just retrieval. Strong in EU/Swedish law, expanding globally. Competes with Harvey's LexisNexis partnership.",
+    say: ""
+  },
+  {
+    id: "g-graceview",
+    term: "Monitors (Graceview)",
+    category: "Product modules",
+    def: "Real-time regulatory intelligence acquired May 2026. Monitors 100+ jurisdictions, tens of thousands of official regulatory sources. Proprietary taxonomy delivers structured high-signal alerts, not noise. Critical for multi-jurisdiction international firms.",
+    say: ""
+  },
+  {
+    id: "g-legaleng",
+    term: "Legal Engineers",
+    category: "Product modules",
+    def: "Embedded lawyers and legal technologists who work with customers on setup, configuration, and rollout. Translate how a firm works into how the aOS operates. Remain active partners as the firm expands. BCLP cited this as the decisive factor in choosing Legora.",
+    say: "Adoption objection answer: \"We don't hand you software. Our legal engineers sit with your teams to configure it to your practice.\""
+  },
+  {
+    id: "g-security",
+    term: "Security stack",
+    category: "Product modules",
+    def: "ISO 27001 (information security), ISO 42001 (AI management systems), AICPA SOC 2, GDPR compliant. Zero AI training on client data. Role-based access, matter-level permissions. Full Trust Centre.",
+    say: "\"We have never and will never train our models on client data. Contractually guaranteed, not just policy.\""
+  },
+
+  // ---- Company & market ----
+  {
+    id: "g-scale",
+    term: "Scale & customers",
+    category: "Company & market",
+    def: "800+ law firms and in-house teams across 50+ markets. Key customers: Linklaters, Cleary Gottlieb, White & Case, Goodwin, Bird & Bird, Dentons, BCLP, Deloitte. Founded 2023 in Stockholm as Leya, rebranded Legora Feb 2025.",
+    say: ""
+  },
+  {
+    id: "g-seriesd",
+    term: "Series D",
+    category: "Company & market",
+    def: "$550M at $5.55B valuation, March 2026, led by Accel. Extended +$50M with Atlassian and NVentures (April 2026). Total raised ~$866M over 8 rounds. Investors include Benchmark, Bessemer, General Catalyst, ICONIQ, Bain Capital, Salesforce Ventures.",
+    say: ""
+  },
+  {
+    id: "g-acq",
+    term: "2026 acquisitions",
+    category: "Company & market",
+    def: "Four since Series D: Walter AI (agent-native automation, March), Qura (legal research, April), Graceview (regulatory intel, May), Cadastral (commercial real estate AI, June). Signal: building a platform, not a feature set.",
+    say: ""
+  },
+  {
+    id: "g-bclp",
+    term: "BCLP case study",
+    category: "Company & market",
+    def: "Bryan Cave Leighton Paisner selected Legora as firmwide AI platform after rigorous evaluation including Harvey. Three cited reasons: intuitive platform, output quality, legal engineering team. Legal engineers presented at Partner Conference and Associate events.",
+    say: "Primary social proof for a 1,200-lawyer international firm. Memorise the three reasons."
+  },
+
+  // ---- Competitors ----
+  {
+    id: "g-harvey",
+    term: "Harvey",
+    category: "Competitors",
+    def: "Primary competitor. $11B valuation (March 2026). US-first, deep LexisNexis integration, Am Law 100 focus. 20-seat minimum, $300k+/year. Weakness for this buyer: US-centric, less strong on multi-jurisdiction international coverage. No client collaboration equivalent to Portal.",
+    say: "Never trash Harvey. \"Harvey is excellent — particularly for US-focused practices. For a multi-jurisdiction international firm, international coverage and the collaboration layer matter more.\""
+  },
+  {
+    id: "g-copilot",
+    term: "Microsoft Copilot",
+    category: "Competitors",
+    def: "This firm trialled it and did NOT purchase. Generic, not legal-native. Likely failure: hallucinations on legal specifics, no legal workflow integration, poor adoption. Your most important discovery question: what specifically failed? Every answer is an argument for Legora.",
+    say: "\"You trialled Copilot — what specifically wasn't working?\" Then listen hard. Don't fill the silence."
+  },
+
+  // ---- Key statistics ----
+  {
+    id: "g-240",
+    term: "240 hrs/lawyer/year",
+    category: "Key statistics",
+    def: "Hours freed by AI annually per lawyer by end 2025 (Thomson Reuters). ~£19,000 of time at average rates. For 1,200 lawyers fully deployed: ~£23M+ capacity annually.",
+    say: ""
+  },
+  {
+    id: "g-39x",
+    term: "3.9× ROI multiplier",
+    category: "Key statistics",
+    def: "Firms with formal AI strategy are 3.9× more likely to experience critical benefits vs ad-hoc adopters. Source: Thomson Reuters 2026. Use to frame the CIO's internal challenge: structured programme vs ad-hoc experimentation.",
+    say: ""
+  },
+  {
+    id: "g-71",
+    term: "71% strategic firms see ROI",
+    category: "Key statistics",
+    def: "71% of strategic-tier firms (with visible AI strategy) see ROI. Near-zero for ad-hoc firms. Source: Thomson Reuters. Contrast: 82.7% of teams have AI access — the access vs adoption gap is the real story.",
+    say: ""
+  },
+  {
+    id: "g-97",
+    term: "9.7% tech spend growth",
+    category: "Key statistics",
+    def: "Law firm technology spending grew 9.7% in 2025 — fastest ever. Source: Thomson Reuters / Georgetown 2026. Urgency framing: \"Your competitors are committing capital. The question is whether you're building an advantage or closing a gap.\"",
+    say: ""
+  },
+
+  // ---- Key people ----
+  {
+    id: "g-max",
+    term: "Max Junestrand",
+    category: "Key people",
+    def: "CEO and Co-Founder. Based Stockholm. Quote: \"Agentic law is a fundamentally different model for how legal work gets done.\" Quote on BCLP: \"We are passionate about building AI for lawyers, with lawyers.\"",
+    say: ""
+  },
+  {
+    id: "g-kyle",
+    term: "Kyle Poe",
+    category: "Key people",
+    def: "VP Legal Innovation & Strategy. Former AmLaw10 partner. Proof point that Legora is led by practitioners. Quote on Portal: \"Legora Portal represents a fundamental shift in how legal services are delivered.\"",
+    say: ""
+  },
+  {
+    id: "g-cio",
+    term: "The CIO persona",
+    category: "Key people",
+    def: "Former M&A partner, 15 years practice, now technology strategy lead. Cautiously optimistic. Burned by Copilot. Evaluating Harvey. Concerns: adoption, accuracy, ROI, partner buy-in. Sophisticated buyer who will see through fluff immediately.",
+    say: "Treat them as a peer who understands legal work better than you. Don't explain M&A to an M&A partner. Ask about their experience."
+  },
+
+  // ---- Sales framework ----
+  {
+    id: "g-discfirst",
+    term: "Discovery-first rule",
+    category: "Sales framework",
+    def: "Never pitch in the first 10 minutes. Run: (1) Copilot post-mortem, (2) highest-pain workflow, (3) success definition in 12 months. Then diagnose, then vision, then pilot close.",
+    say: ""
+  },
+  {
+    id: "g-pilot",
+    term: "Pilot structure",
+    category: "Sales framework",
+    def: "30–50 lawyers, M&A group, 90 days, legal engineers embedded, three metrics: (1) time reduction on DD, (2) output accuracy scored by lawyers, (3) associate adoption at 60 days. Clear go/no-go at 90 days.",
+    say: "Close line: \"What would this pilot need to prove for it to be a clear yes at the partnership level? Let's design the metrics together.\""
+  },
+  {
+    id: "g-analogy",
+    term: "The aOS analogy",
+    category: "Sales framework",
+    def: "\"iManage is your document operating system. Legora aOS is your legal work operating system. They run together.\" Use when explaining the platform shift from tool to infrastructure.",
+    say: ""
+  }
+];
+
+/* =========================================================================
+   STATE / PERSISTENCE
+   ========================================================================= */
+const KEYS = {
+  checklist: "legora-checklist-v3",
+  openDays: "legora-open-days-v1",
+  talking: "legora-talkingpoints-v1",
+  glossary: "legora-glossary-notes-v1",
+  tab: "legora-active-tab-v1",
+  tpCustom: "legora-tp-custom-v1",
+  glossCustom: "legora-gloss-custom-v1",
+  notes: "legora-notes-v1",
+  notesOpen: "legora-notes-open-v1",
+  glossNotesOpen: "legora-gloss-notes-open-v1"
+};
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+function saveJSON(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+// checklistState: { [taskId]: { done: bool, note: string } }
+let checklistState = loadJSON(KEYS.checklist, {});
+// openDays: { [dayId]: bool }
+let openDays = loadJSON(KEYS.openDays, null);
+if (openDays === null) {
+  // Default: Friday open, rest collapsed
+  openDays = {};
+  CHECKLIST.forEach(d => { openDays[d.id] = (d.id === "fri"); });
+  saveJSON(KEYS.openDays, openDays);
+}
+// talkingState: { [cardId]: { title: string, body: string } }
+let talkingState = loadJSON(KEYS.talking, {});
+// glossaryNotes: { [entryId]: string }
+let glossaryNotes = loadJSON(KEYS.glossary, {});
+// glossNotesOpen: { [entryId]: true } — which glossary note blocks are expanded
+let glossNotesOpen = loadJSON(KEYS.glossNotesOpen, {});
+// customTP: { [phaseId]: [ { id, title, body } ] } — user-added talking points
+let customTP = loadJSON(KEYS.tpCustom, {});
+// customGloss: [ { id, term, category, def, say } ] — user-added glossary items
+let customGloss = loadJSON(KEYS.glossCustom, []);
+
+function saveCustomTP() { saveJSON(KEYS.tpCustom, customTP); }
+function saveCustomGloss() { saveJSON(KEYS.glossCustom, customGloss); }
+
+// notes: [ { id, title, body } ] — user's free-form scratchpad notes
+let notes = loadJSON(KEYS.notes, []);
+function saveNotes() { saveJSON(KEYS.notes, notes); }
+// notesOpen: { [noteId]: true } — which note pills are expanded
+let notesOpen = loadJSON(KEYS.notesOpen, {});
+function saveNotesOpen() { saveJSON(KEYS.notesOpen, notesOpen); }
+
+/* =========================================================================
+   RENDER — CHECKLIST
+   ========================================================================= */
+const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+const CHEV_ICON = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+
+function totalTasks() {
+  return CHECKLIST.reduce((n, d) => n + d.tasks.length, 0);
+}
+function doneCount() {
+  let n = 0;
+  CHECKLIST.forEach(d => d.tasks.forEach(t => { if (checklistState[t.id] && checklistState[t.id].done) n++; }));
+  return n;
+}
+function dayDoneCount(day) {
+  return day.tasks.filter(t => checklistState[t.id] && checklistState[t.id].done).length;
+}
+
+function updateProgress() {
+  const total = totalTasks();
+  const done = doneCount();
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("progress-label").textContent = done + " / " + total + " tasks complete";
+  document.getElementById("progress-pct").textContent = pct + "%";
+  document.getElementById("progress-fill").style.width = pct + "%";
+}
+
+function renderChecklist() {
+  const wrap = document.getElementById("days");
+  wrap.innerHTML = "";
+
+  CHECKLIST.forEach(day => {
+    const isOpen = !!openDays[day.id];
+    const dayEl = document.createElement("div");
+    dayEl.className = "day" + (isOpen ? " open" : "");
+    dayEl.dataset.dayId = day.id;
+
+    // Header
+    const head = document.createElement("div");
+    head.className = "day-head";
+    head.innerHTML =
+      CHEV_ICON +
+      '<div class="title"><div class="name">' + escapeHTML(day.name) + '</div>' +
+      '<div class="meta">' + escapeHTML(day.meta) + '</div></div>' +
+      '<div class="counter" data-counter="' + day.id + '">' +
+        dayDoneCount(day) + '/' + day.tasks.length + ' done</div>';
+    head.addEventListener("click", () => {
+      openDays[day.id] = !openDays[day.id];
+      saveJSON(KEYS.openDays, openDays);
+      dayEl.classList.toggle("open");
+    });
+    dayEl.appendChild(head);
+
+    // Body
+    const body = document.createElement("div");
+    body.className = "day-body";
+
+    day.tasks.forEach(task => {
+      const state = checklistState[task.id] || {};
+      const isDone = !!state.done;
+      const noteText = (state.note !== undefined) ? state.note : task.note;
+
+      const taskEl = document.createElement("div");
+      taskEl.className = "task" + (isDone ? " done" : "");
+      taskEl.dataset.taskId = task.id;
+
+      // Checkbox
+      const box = document.createElement("div");
+      box.className = "checkbox" + (isDone ? " checked" : "");
+      box.innerHTML = CHECK_ICON;
+      box.addEventListener("click", () => {
+        const cur = checklistState[task.id] || {};
+        cur.done = !cur.done;
+        checklistState[task.id] = cur;
+        saveJSON(KEYS.checklist, checklistState);
+        box.classList.toggle("checked", cur.done);
+        taskEl.classList.toggle("done", cur.done);
+        const counter = head.querySelector('[data-counter="' + day.id + '"]');
+        counter.textContent = dayDoneCount(day) + '/' + day.tasks.length + ' done';
+        updateProgress();
+      });
+
+      // Main
+      const main = document.createElement("div");
+      main.className = "task-main";
+
+      const titleEl = document.createElement("div");
+      titleEl.className = "task-title";
+      titleEl.textContent = task.title;
+      main.appendChild(titleEl);
+
+      const detailEl = document.createElement("div");
+      detailEl.className = "task-detail";
+      detailEl.textContent = task.detail;
+      main.appendChild(detailEl);
+
+      if (task.tags && task.tags.length) {
+        const tagsEl = document.createElement("div");
+        tagsEl.className = "tags";
+        task.tags.forEach(t => {
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.setAttribute("data-t", t);
+          tag.textContent = t;
+          tagsEl.appendChild(tag);
+        });
+        main.appendChild(tagsEl);
+      }
+
+      const noteLabel = document.createElement("span");
+      noteLabel.className = "note-label";
+      noteLabel.textContent = "Notes";
+      main.appendChild(noteLabel);
+
+      const noteEl = document.createElement("div");
+      noteEl.className = "note";
+      noteEl.contentEditable = "true";
+      noteEl.spellcheck = false;
+      noteEl.textContent = noteText;
+      noteEl.addEventListener("input", () => {
+        const cur = checklistState[task.id] || {};
+        cur.note = noteEl.innerText;
+        checklistState[task.id] = cur;
+        saveJSON(KEYS.checklist, checklistState);
+      });
+      main.appendChild(noteEl);
+
+      taskEl.appendChild(box);
+      taskEl.appendChild(main);
+      body.appendChild(taskEl);
+    });
+
+    dayEl.appendChild(body);
+    wrap.appendChild(dayEl);
+  });
+
+  updateProgress();
+}
+
+/* =========================================================================
+   RENDER — TALKING POINTS
+   ========================================================================= */
+function findTPDefault(cardId) {
+  for (const phase of TALKING_POINTS) {
+    for (const card of phase.cards) {
+      if (card.id === cardId) return card;
+    }
+  }
+  return null;
+}
+
+// Build one talking-point card. isCustom => user-added (editable + deletable);
+// otherwise a default card (editable with "Reset to default").
+function makeTPCardElement(phaseId, card, isCustom) {
+  const cardEl = document.createElement("div");
+  cardEl.className = "tp-card";
+  cardEl.dataset.cardId = card.id;
+
+  const titleEl = document.createElement("div");
+  titleEl.className = "tp-title";
+  titleEl.contentEditable = "true";
+  titleEl.spellcheck = false;
+
+  const bodyEl = document.createElement("div");
+  bodyEl.className = "tp-body";
+  bodyEl.contentEditable = "true";
+  bodyEl.spellcheck = false;
+
+  const link = document.createElement("a");
+  link.href = "javascript:void(0)";
+
+  if (isCustom) {
+    titleEl.textContent = card.title;
+    bodyEl.textContent = card.body;
+    titleEl.addEventListener("input", () => { card.title = titleEl.innerText; saveCustomTP(); });
+    bodyEl.addEventListener("input", () => { card.body = bodyEl.innerText; saveCustomTP(); });
+
+    link.className = "tp-reset tp-delete";
+    link.textContent = "Delete";
+    link.addEventListener("click", () => {
+      if (confirm("Delete this talking point?")) {
+        customTP[phaseId] = (customTP[phaseId] || []).filter(c => c.id !== card.id);
+        saveCustomTP();
+        renderTalkingPoints();
+      }
+    });
+  } else {
+    const saved = talkingState[card.id] || {};
+    titleEl.textContent = (saved.title !== undefined) ? saved.title : card.title;
+    bodyEl.textContent = (saved.body !== undefined) ? saved.body : card.body;
+    titleEl.addEventListener("input", () => {
+      const cur = talkingState[card.id] || {};
+      cur.title = titleEl.innerText;
+      talkingState[card.id] = cur;
+      saveJSON(KEYS.talking, talkingState);
+    });
+    bodyEl.addEventListener("input", () => {
+      const cur = talkingState[card.id] || {};
+      cur.body = bodyEl.innerText;
+      talkingState[card.id] = cur;
+      saveJSON(KEYS.talking, talkingState);
+    });
+
+    link.className = "tp-reset";
+    link.textContent = "Reset to default";
+    link.addEventListener("click", () => {
+      if (confirm("Reset this card to the original text?")) {
+        const def = findTPDefault(card.id);
+        titleEl.textContent = def.title;
+        bodyEl.textContent = def.body;
+        delete talkingState[card.id];
+        saveJSON(KEYS.talking, talkingState);
+      }
+    });
+  }
+
+  cardEl.appendChild(titleEl);
+  cardEl.appendChild(bodyEl);
+  cardEl.appendChild(link);
+  return cardEl;
+}
+
+function renderTalkingPoints() {
+  const wrap = document.getElementById("phases");
+  wrap.innerHTML = "";
+
+  TALKING_POINTS.forEach(phase => {
+    const phaseEl = document.createElement("div");
+    phaseEl.className = "phase";
+
+    const head = document.createElement("div");
+    head.className = "phase-head";
+    head.innerHTML =
+      '<div class="ph-title">' + escapeHTML(phase.title) + '</div>' +
+      '<div class="ph-goal">' + escapeHTML(phase.goal) + '</div>';
+    phaseEl.appendChild(head);
+
+    // Default cards, then any user-added cards for this phase
+    phase.cards.forEach(card => phaseEl.appendChild(makeTPCardElement(phase.id, card, false)));
+    (customTP[phase.id] || []).forEach(card => phaseEl.appendChild(makeTPCardElement(phase.id, card, true)));
+
+    // Add button for this phase
+    const addWrap = document.createElement("div");
+    addWrap.className = "tp-add-wrap";
+    const addBtn = document.createElement("button");
+    addBtn.className = "add-btn";
+    addBtn.innerHTML = '<span class="plus">+</span> Add talking point';
+    addBtn.addEventListener("click", () => {
+      const newCard = { id: "tp-" + Date.now(), title: "New talking point", body: "Type your talking point here…" };
+      if (!customTP[phase.id]) customTP[phase.id] = [];
+      customTP[phase.id].push(newCard);
+      saveCustomTP();
+      renderTalkingPoints();
+      focusAndSelect('.tp-card[data-card-id="' + newCard.id + '"] .tp-title');
+    });
+    addWrap.appendChild(addBtn);
+    phaseEl.appendChild(addWrap);
+
+    wrap.appendChild(phaseEl);
+  });
+}
+
+/* =========================================================================
+   RENDER — GLOSSARY
+   ========================================================================= */
+let glossaryFilter = "All";
+let glossarySearch = "";
+
+// Default entries plus any user-added ones
+function allGlossary() { return GLOSSARY.concat(customGloss); }
+
+function glossaryCategories() {
+  const seen = [];
+  allGlossary().forEach(g => { if (g.category && !seen.includes(g.category)) seen.push(g.category); });
+  return seen;
+}
+
+// Grow a textarea to fit all its text (no inner scrollbar).
+// Only works while the element is visible, so we also re-run it when the
+// glossary tab is shown or a note block is expanded.
+function autosizeTextarea(ta) {
+  ta.style.height = "auto";
+  ta.style.height = ta.scrollHeight + "px";
+}
+function autosizeAllGlossNotes() {
+  document.querySelectorAll(".gc-notes.open .gc-notes-body textarea").forEach(ta => {
+    if (ta.offsetParent !== null) autosizeTextarea(ta);
+  });
+}
+
+function appendGlossNotes(card, g) {
+  const isOpen = !!glossNotesOpen[g.id];
+
+  const wrap = document.createElement("div");
+  wrap.className = "gc-notes" + (isOpen ? " open" : "");
+
+  // Clickable header: chevron + "Your notes" + dot indicating saved content
+  const toggle = document.createElement("button");
+  toggle.className = "gc-notes-toggle";
+  toggle.type = "button";
+  toggle.innerHTML =
+    '<svg class="gc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>' +
+    '<span>Your notes</span>' +
+    '<span class="gc-notes-dot" title="You have notes saved here"></span>';
+
+  // Collapsible body holds the existing textarea — its value/storage are unchanged
+  const body = document.createElement("div");
+  body.className = "gc-notes-body";
+
+  const ta = document.createElement("textarea");
+  ta.placeholder = "Add your own notes…";
+  ta.spellcheck = false;
+  ta.value = glossaryNotes[g.id] || "";
+
+  function refreshDot() {
+    wrap.classList.toggle("has-notes", (glossaryNotes[g.id] || "").trim().length > 0);
+  }
+
+  ta.addEventListener("input", () => {
+    glossaryNotes[g.id] = ta.value;
+    saveJSON(KEYS.glossary, glossaryNotes);
+    refreshDot();
+    autosizeTextarea(ta); // grow/shrink to fit as you type
+  });
+  refreshDot();
+
+  toggle.addEventListener("click", () => {
+    const open = !wrap.classList.contains("open");
+    wrap.classList.toggle("open", open);
+    if (open) {
+      glossNotesOpen[g.id] = true;
+      autosizeTextarea(ta); // size it now that it's visible
+      ta.focus();
+    } else {
+      delete glossNotesOpen[g.id];
+    }
+    saveJSON(KEYS.glossNotesOpen, glossNotesOpen);
+  });
+
+  body.appendChild(ta);
+  wrap.appendChild(toggle);
+  wrap.appendChild(body);
+  card.appendChild(wrap);
+}
+
+function makeGlossaryCard(g, isCustom) {
+  const card = document.createElement("div");
+  card.className = "gloss-card";
+  card.dataset.glossId = g.id;
+
+  if (!isCustom) {
+    let html =
+      '<div class="gc-head"><span class="term">' + escapeHTML(g.term) + '</span>' +
+      '<span class="badge">' + escapeHTML(g.category) + '</span></div>' +
+      '<div class="def">' + escapeHTML(g.def) + '</div>';
+    if (g.say && g.say.trim()) html += '<div class="say">' + escapeHTML(g.say) + '</div>';
+    card.innerHTML = html;
+    appendGlossNotes(card, g);
+    return card;
+  }
+
+  // ---- Custom entry: fully editable + deletable ----
+  const head = document.createElement("div");
+  head.className = "gc-head";
+
+  const term = document.createElement("span");
+  term.className = "term";
+  term.contentEditable = "true";
+  term.spellcheck = false;
+  term.setAttribute("data-ph", "Term");
+  term.textContent = g.term;
+  term.addEventListener("input", () => { g.term = term.innerText; saveCustomGloss(); });
+
+  const badge = document.createElement("span");
+  badge.className = "badge";
+  badge.contentEditable = "true";
+  badge.spellcheck = false;
+  badge.title = "Edit category — items group by this";
+  badge.textContent = g.category;
+  // Re-group only when they finish editing the category
+  badge.addEventListener("blur", () => {
+    g.category = badge.innerText.trim() || "My additions";
+    saveCustomGloss();
+    renderGlossaryFilters();
+    renderGlossaryList();
+  });
+
+  head.appendChild(term);
+  head.appendChild(badge);
+  card.appendChild(head);
+
+  const def = document.createElement("div");
+  def.className = "def";
+  def.contentEditable = "true";
+  def.spellcheck = false;
+  def.setAttribute("data-ph", "Definition…");
+  def.textContent = g.def;
+  def.addEventListener("input", () => { g.def = def.innerText; saveCustomGloss(); });
+  card.appendChild(def);
+
+  const say = document.createElement("div");
+  say.className = "say";
+  say.contentEditable = "true";
+  say.spellcheck = false;
+  say.setAttribute("data-ph", "Optional: say it like this…");
+  say.textContent = (g.say && g.say.trim()) ? g.say : "";
+  say.addEventListener("input", () => { g.say = say.innerText; saveCustomGloss(); });
+  card.appendChild(say);
+
+  appendGlossNotes(card, g);
+
+  const del = document.createElement("a");
+  del.href = "javascript:void(0)";
+  del.className = "tp-reset tp-delete gc-delete";
+  del.textContent = "Delete";
+  del.addEventListener("click", () => {
+    if (confirm("Delete this glossary item?")) {
+      customGloss = customGloss.filter(x => x.id !== g.id);
+      saveCustomGloss();
+      renderGlossaryFilters();
+      renderGlossaryList();
+    }
+  });
+  card.appendChild(del);
+
+  return card;
+}
+
+function renderGlossaryFilters() {
+  const wrap = document.getElementById("gloss-filters");
+  wrap.innerHTML = "";
+  const cats = ["All"].concat(glossaryCategories());
+  cats.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = "filter-btn" + (cat === glossaryFilter ? " active" : "");
+    btn.textContent = cat;
+    btn.addEventListener("click", () => {
+      glossaryFilter = cat;
+      renderGlossaryFilters();
+      renderGlossaryList();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderGlossaryList() {
+  const wrap = document.getElementById("gloss-list");
+  wrap.innerHTML = "";
+  const q = glossarySearch.trim().toLowerCase();
+  const customIds = new Set(customGloss.map(c => c.id));
+
+  const matches = allGlossary().filter(g => {
+    if (glossaryFilter !== "All" && g.category !== glossaryFilter) return false;
+    if (!q) return true;
+    return (g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q));
+  });
+
+  if (!matches.length) {
+    wrap.innerHTML = '<div class="no-results">No terms match your search.</div>';
+    return;
+  }
+
+  // Group by category, preserving order
+  const cats = glossaryCategories().filter(c => matches.some(m => m.category === c));
+  cats.forEach(cat => {
+    const catWrap = document.createElement("div");
+    catWrap.className = "gloss-cat";
+    const catTitle = document.createElement("div");
+    catTitle.className = "gloss-cat-title";
+    catTitle.textContent = cat;
+    catWrap.appendChild(catTitle);
+
+    matches.filter(m => m.category === cat).forEach(g => {
+      catWrap.appendChild(makeGlossaryCard(g, customIds.has(g.id)));
+    });
+
+    wrap.appendChild(catWrap);
+  });
+
+  // Fit any already-expanded note boxes to their content
+  requestAnimationFrame(autosizeAllGlossNotes);
+}
+
+/* =========================================================================
+   RENDER — NOTES
+   ========================================================================= */
+let notesSearch = "";
+
+const NOTE_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+
+function makeNoteCard(note) {
+  const card = document.createElement("div");
+  card.className = "note-card" + (notesOpen[note.id] ? " open" : "");
+  card.dataset.noteId = note.id;
+
+  // ---- Header: chevron toggle + always-visible editable title ----
+  const head = document.createElement("div");
+  head.className = "note-head";
+
+  const chev = document.createElement("button");
+  chev.className = "note-chev";
+  chev.title = "Expand / collapse";
+  chev.innerHTML = NOTE_CHEV;
+  chev.addEventListener("click", () => {
+    const open = !card.classList.contains("open");
+    card.classList.toggle("open", open);
+    if (open) notesOpen[note.id] = true; else delete notesOpen[note.id];
+    saveNotesOpen();
+  });
+
+  const title = document.createElement("div");
+  title.className = "note-title";
+  title.contentEditable = "true";
+  title.spellcheck = false;
+  title.setAttribute("data-ph", "Note title");
+  title.textContent = note.title;
+  title.addEventListener("input", () => { note.title = title.innerText; saveNotes(); });
+
+  head.appendChild(chev);
+  head.appendChild(title);
+
+  // ---- Collapsible body + delete ----
+  const collapse = document.createElement("div");
+  collapse.className = "note-collapse";
+
+  const body = document.createElement("div");
+  body.className = "note-body";
+  body.contentEditable = "true";
+  body.spellcheck = false;
+  body.setAttribute("data-ph", "Start typing…");
+  body.textContent = note.body;
+  body.addEventListener("input", () => { note.body = body.innerText; saveNotes(); });
+
+  const del = document.createElement("a");
+  del.href = "javascript:void(0)";
+  del.className = "tp-reset tp-delete note-del";
+  del.textContent = "Delete";
+  del.addEventListener("click", () => {
+    if (confirm("Delete this note?")) {
+      notes = notes.filter(n => n.id !== note.id);
+      delete notesOpen[note.id];
+      saveNotes();
+      saveNotesOpen();
+      renderNotes();
+    }
+  });
+
+  collapse.appendChild(body);
+  collapse.appendChild(del);
+
+  card.appendChild(head);
+  card.appendChild(collapse);
+  return card;
+}
+
+function renderNotes() {
+  const wrap = document.getElementById("notes-list");
+  wrap.innerHTML = "";
+
+  if (!notes.length) {
+    wrap.innerHTML = '<div class="notes-empty">No notes yet. Click &ldquo;+ Add note&rdquo; to create your first one.</div>';
+    return;
+  }
+
+  const q = notesSearch.trim().toLowerCase();
+  const list = notes.filter(n =>
+    !q || (n.title || "").toLowerCase().includes(q) || (n.body || "").toLowerCase().includes(q)
+  );
+
+  if (!list.length) {
+    wrap.innerHTML = '<div class="notes-empty">No notes match your search.</div>';
+    return;
+  }
+
+  list.forEach(n => wrap.appendChild(makeNoteCard(n)));
+}
+
+/* =========================================================================
+   TABS + SCROLL MEMORY
+   ========================================================================= */
+const scrollPositions = { brief: 0, checklist: 0, talking: 0, glossary: 0, notes: 0 };
+let activeTab = loadJSON(KEYS.tab, "checklist");
+if (!["brief", "checklist", "talking", "glossary", "notes"].includes(activeTab)) activeTab = "checklist";
+
+const contentEl = document.getElementById("content");
+
+function switchTab(tab) {
+  // Save scroll of current
+  scrollPositions[activeTab] = contentEl.scrollTop;
+
+  activeTab = tab;
+  saveJSON(KEYS.tab, tab);
+
+  document.querySelectorAll(".nav button").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+  });
+  document.querySelectorAll(".panel").forEach(p => {
+    p.classList.toggle("active", p.id === "panel-" + tab);
+  });
+
+  // Restore scroll
+  contentEl.scrollTop = scrollPositions[tab] || 0;
+
+  // Glossary note boxes can only be measured once visible
+  if (tab === "glossary") requestAnimationFrame(autosizeAllGlossNotes);
+}
+
+document.getElementById("nav").addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  switchTab(btn.getAttribute("data-tab"));
+});
+
+// Track scroll continuously so it persists between switches
+contentEl.addEventListener("scroll", () => {
+  scrollPositions[activeTab] = contentEl.scrollTop;
+});
+
+/* =========================================================================
+   HELPERS
+   ========================================================================= */
+function escapeHTML(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Focus a contenteditable element by selector and select its text
+function focusAndSelect(selector) {
+  const el = document.querySelector(selector);
+  if (!el) return;
+  el.focus();
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+/* =========================================================================
+   GLOBAL SEARCH — indexes every tab (incl. your edits + notes)
+   ========================================================================= */
+
+// Static search entries for the Brief tab (which is hard-coded HTML).
+// Each maps to an element id so a result can scroll straight to it.
+const BRIEF_SEARCH = [
+  {
+    id: "brief-challenge",
+    title: "The Challenge",
+    text: "You're stepping into a critical moment in Legora's growth journey. A prospective client has expressed interest in exploring AI for their legal operations but haven't yet seen our platform. Navigate the complete sales cycle from first meaningful conversation through to securing a structured pilot programme. Understanding their world, diagnosing pain points, articulating a compelling vision, building trust whilst advancing the sale."
+  },
+  {
+    id: "brief-mission",
+    title: "Your Mission",
+    text: "Chief Innovation Officer at a full-service international law firm with approximately 1,200 lawyers across multiple jurisdictions. Former M&A partner with 15 years of practice experience who drives technology strategy. Uses iManage for document management. Previously trialled Microsoft Co-Pilot Copilot but didn't purchase licences. Currently evaluating Harvey alongside other AI solutions. Partnership cautiously optimistic about AI but concerned about adoption, accuracy, and demonstrable ROI."
+  },
+  {
+    id: "brief-criteria",
+    title: "What We're Looking For",
+    text: "Live roleplay engaging directly with the buyer. Build rapport, ask questions, position value, move the deal forward. Discovery excellence: uncover real problems beneath surface-level requests. Strategic positioning: differentiate Legora in a crowded market, handle objections about competitors, security, or AI accuracy. Value articulation: business outcomes that resonate with this buyer. Consultative selling: educate the prospect, demonstrate expertise, advance toward a commercial outcome. Executive presence: enthusiasm and momentum whilst remaining credible. Adaptability: read the room and adjust based on buyer signals and concerns."
+  }
+];
+
+const TAB_LABEL = { brief: "Brief", checklist: "Checklist", talking: "Talking Points", glossary: "Glossary", notes: "Notes" };
+
+// Build a fresh search index from current data + edits every time we search.
+function buildSearchIndex() {
+  const idx = [];
+
+  // Brief
+  BRIEF_SEARCH.forEach(b => idx.push({
+    tab: "brief", sel: "#" + b.id, title: b.title, tag: "Brief", text: b.title + " " + b.text
+  }));
+
+  // Checklist
+  CHECKLIST.forEach(day => day.tasks.forEach(t => {
+    const st = checklistState[t.id] || {};
+    const noteText = (st.note !== undefined) ? st.note : t.note;
+    idx.push({
+      tab: "checklist",
+      sel: '.task[data-task-id="' + t.id + '"]',
+      title: t.title,
+      tag: day.name,
+      text: [t.title, t.detail, (t.tags || []).join(" "), noteText].join("  ")
+    });
+  }));
+
+  // Talking points (defaults, honouring edits, then custom)
+  TALKING_POINTS.forEach(p => p.cards.forEach(c => {
+    const sv = talkingState[c.id] || {};
+    const title = (sv.title !== undefined) ? sv.title : c.title;
+    const body = (sv.body !== undefined) ? sv.body : c.body;
+    idx.push({ tab: "talking", sel: '.tp-card[data-card-id="' + c.id + '"]', title: title, tag: p.title, text: title + "  " + body });
+  }));
+  Object.keys(customTP).forEach(pid => (customTP[pid] || []).forEach(c => {
+    idx.push({ tab: "talking", sel: '.tp-card[data-card-id="' + c.id + '"]', title: c.title, tag: "Talking Points (added)", text: c.title + "  " + c.body });
+  }));
+
+  // Glossary (defaults + custom)
+  allGlossary().forEach(g => {
+    const note = glossaryNotes[g.id] || "";
+    idx.push({
+      tab: "glossary",
+      sel: '.gloss-card[data-gloss-id="' + g.id + '"]',
+      title: g.term,
+      tag: g.category,
+      text: [g.term, g.category, g.def, g.say || "", note].join("  ")
+    });
+  });
+
+  // Notes
+  notes.forEach(n => idx.push({
+    tab: "notes",
+    sel: '.note-card[data-note-id="' + n.id + '"]',
+    title: n.title || "(untitled note)",
+    tag: "Notes",
+    text: (n.title || "") + "  " + (n.body || "")
+  }));
+
+  return idx;
+}
+
+// Build a snippet of text around the first match, with the term highlighted.
+function makeSnippet(text, q) {
+  const lower = text.toLowerCase();
+  let i = lower.indexOf(q);
+  if (i < 0) return escapeHTML(text.slice(0, 120)) + (text.length > 120 ? "…" : "");
+  const start = Math.max(0, i - 45);
+  const end = Math.min(text.length, i + q.length + 75);
+  const before = (start > 0 ? "…" : "") + text.slice(start, i);
+  const match = text.slice(i, i + q.length);
+  const after = text.slice(i + q.length, end) + (end < text.length ? "…" : "");
+  return escapeHTML(before) + "<mark>" + escapeHTML(match) + "</mark>" + escapeHTML(after);
+}
+
+function highlightTitle(title, q) {
+  const lower = title.toLowerCase();
+  const i = lower.indexOf(q);
+  if (i < 0) return escapeHTML(title);
+  return escapeHTML(title.slice(0, i)) + "<mark>" + escapeHTML(title.slice(i, i + q.length)) + "</mark>" + escapeHTML(title.slice(i + q.length));
+}
+
+let searchResults = [];
+
+function runSearch(query) {
+  const resultsEl = document.getElementById("global-results");
+  const q = query.trim().toLowerCase();
+
+  document.getElementById("gs-clear").classList.toggle("show", query.length > 0);
+
+  if (!q) {
+    resultsEl.classList.remove("show");
+    resultsEl.innerHTML = "";
+    searchResults = [];
+    return;
+  }
+
+  searchResults = buildSearchIndex().filter(item => item.text.toLowerCase().includes(q));
+
+  if (!searchResults.length) {
+    resultsEl.innerHTML = '<div class="gr-empty">No matches for &ldquo;' + escapeHTML(query) + '&rdquo;.</div>';
+    resultsEl.classList.add("show");
+    return;
+  }
+
+  let html = '<div class="gr-head">' + searchResults.length + ' result' + (searchResults.length === 1 ? "" : "s") + '</div>';
+  searchResults.forEach((r, n) => {
+    html +=
+      '<div class="gr-item" data-i="' + n + '">' +
+        '<div class="gr-top"><span class="gr-tab">' + escapeHTML(TAB_LABEL[r.tab] || r.tab) + '</span>' +
+        '<span class="gr-tag">' + escapeHTML(r.tag) + '</span></div>' +
+        '<div class="gr-title">' + highlightTitle(r.title, q) + '</div>' +
+        '<div class="gr-snippet">' + makeSnippet(r.text, q) + '</div>' +
+      '</div>';
+  });
+  resultsEl.innerHTML = html;
+  resultsEl.classList.add("show");
+}
+
+// Jump to a result: switch tab, open its day if collapsed, scroll + flash.
+function gotoResult(r) {
+  document.getElementById("global-results").classList.remove("show");
+  switchTab(r.tab);
+
+  requestAnimationFrame(() => {
+    const el = document.querySelector(r.sel);
+    if (!el) return;
+
+    // If the target sits inside a collapsed checklist day, expand it
+    const day = el.closest(".day");
+    if (day && !day.classList.contains("open")) {
+      day.classList.add("open");
+      const id = day.dataset.dayId;
+      if (id) { openDays[id] = true; saveJSON(KEYS.openDays, openDays); }
+    }
+
+    // If the target is a collapsed note pill, expand it so the match is visible
+    if (el.classList.contains("note-card") && !el.classList.contains("open")) {
+      el.classList.add("open");
+      notesOpen[el.dataset.noteId] = true;
+      saveNotesOpen();
+    }
+
+    requestAnimationFrame(() => {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.classList.remove("search-flash");
+      void el.offsetWidth; // restart the animation
+      el.classList.add("search-flash");
+      setTimeout(() => el.classList.remove("search-flash"), 1900);
+    });
+  });
+}
+
+/* =========================================================================
+   INIT
+   ========================================================================= */
+renderChecklist();
+renderTalkingPoints();
+renderGlossaryFilters();
+renderGlossaryList();
+renderNotes();
+
+document.getElementById("gloss-search").addEventListener("input", e => {
+  glossarySearch = e.target.value;
+  renderGlossaryList();
+});
+
+document.getElementById("gloss-add").addEventListener("click", () => {
+  // New item lands in the active category (or "My additions" when viewing All)
+  const cat = (glossaryFilter !== "All") ? glossaryFilter : "My additions";
+  const item = { id: "g-" + Date.now(), term: "New term", category: cat, def: "Definition…", say: "" };
+  customGloss.push(item);
+  saveCustomGloss();
+  // Clear search so the new (empty) item isn't filtered out
+  glossarySearch = "";
+  document.getElementById("gloss-search").value = "";
+  renderGlossaryFilters();
+  renderGlossaryList();
+  focusAndSelect('.gloss-card[data-gloss-id="' + item.id + '"] .term');
+});
+
+document.getElementById("notes-search").addEventListener("input", e => {
+  notesSearch = e.target.value;
+  renderNotes();
+});
+
+document.getElementById("notes-add").addEventListener("click", () => {
+  const item = { id: "n-" + Date.now(), title: "New note", body: "" };
+  notes.unshift(item); // newest first
+  notesOpen[item.id] = true; // start expanded so the body is ready to type
+  saveNotes();
+  saveNotesOpen();
+  // Clear search so the new note isn't filtered out
+  notesSearch = "";
+  document.getElementById("notes-search").value = "";
+  renderNotes();
+  focusAndSelect('.note-card[data-note-id="' + item.id + '"] .note-title');
+});
+
+switchTab(activeTab);
+
+/* ---- Global search wiring ---- */
+const gsInput = document.getElementById("global-search");
+const gsResults = document.getElementById("global-results");
+const gsClear = document.getElementById("gs-clear");
+
+gsInput.addEventListener("input", e => runSearch(e.target.value));
+
+gsInput.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    gsResults.classList.remove("show");
+    gsInput.blur();
+  } else if (e.key === "Enter" && searchResults.length) {
+    e.preventDefault();
+    gotoResult(searchResults[0]); // open the top match
+  }
+});
+
+gsResults.addEventListener("click", e => {
+  const item = e.target.closest(".gr-item");
+  if (!item) return;
+  const r = searchResults[parseInt(item.dataset.i, 10)];
+  if (r) gotoResult(r);
+});
+
+gsClear.addEventListener("click", () => {
+  gsInput.value = "";
+  runSearch("");
+  gsInput.focus();
+});
+
+// Close results when clicking outside the search area
+document.addEventListener("click", e => {
+  if (!e.target.closest(".gs-wrap")) gsResults.classList.remove("show");
+});
+// Re-open results when refocusing a non-empty query
+gsInput.addEventListener("focus", () => {
+  if (gsInput.value.trim()) runSearch(gsInput.value);
+});
+</script>
+</body>
+</html>
